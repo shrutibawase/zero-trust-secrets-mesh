@@ -11,8 +11,32 @@
 
 ## 🏛️ Eliminating Static Secrets in Kubernetes & Cloud Workloads
 
-Static long-lived API keys and shared database passwords are the #1 root cause of lateral movement during cluster breaches. **Zero-Trust Secrets Mesh** replaces static credentials with cryptographic ephemeral identities:
+Static long-lived API keys and shared database passwords create unnecessary lateral-movement risk during cluster incidents. **Zero-Trust Secrets Mesh** replaces static credentials with cryptographic ephemeral identities:
 
-- **SPIFFE Workload Identity Attestor**: Issues short-lived HMAC/cryptographically signed SVID tokens bound to Kubernetes namespace & ServiceAccount (`spiffe://prod.cluster/ns/<ns>/sa/<sa>`).
-- **Dynamic Just-In-Time (JIT) Leasing**: Generates ephemeral PostgreSQL & Azure Cloud credentials with hard TTL expiration and instant revocation.
-- **Envelope KMS Rotation**: Separates Master Key Wrapping Keys (KEK) from per-secret Data Encryption Keys (DEK) for zero-downtime key rotation.
+1. **SPIFFE Workload Identity Attestor (`mesh/spiffe_attestor.py`)**: Issues and verifies HMAC-SHA256 signed JWT-SVID tokens bound to Kubernetes namespace & ServiceAccount (`spiffe://prod.zero-trust.local/ns/<ns>/sa/<sa>`).
+2. **Dynamic JIT Secret Leasing (`mesh/dynamic_secrets.py`)**: Generates short-lived PostgreSQL & Azure STS credentials with renewable leases, hard max TTL bounds, and instant revocation/sweeping.
+3. **Envelope KMS & Key Rotation (`mesh/envelope_kms.py`)**: Separates 256-bit Data Encryption Keys (DEKs) from Master Key Encryption Keys (KEKs) with Encrypt-then-MAC integrity and zero-downtime `v1 -> v2` DEK re-wrapping.
+4. **Default-Deny Path Policy Enforcer (`mesh/policy_enforcer.py`)**: Evaluates SPIFFE ID patterns against secret-path globs with explicit `deny` overrides and MFA gates for break-glass paths.
+
+---
+
+## 💻 Quick Start & Verification
+
+```bash
+git clone https://github.com/shrutibawase/zero-trust-secrets-mesh.git
+cd zero-trust-secrets-mesh
+pip install -r requirements.txt
+
+# Run Zero-Trust Secrets Mesh Demo
+python cli.py
+python cli.py --json
+
+# Execute Unit Tests (4/4 Passing)
+python -m unittest discover tests -v
+```
+
+---
+
+## 📖 Architecture Documentation
+
+- [Zero-Trust SPIFFE Workload Identity, JIT Secrets & Envelope KMS Architecture](docs/spiffe-and-jit-secrets-architecture.md)
