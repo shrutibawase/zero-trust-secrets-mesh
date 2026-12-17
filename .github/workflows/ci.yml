@@ -1,0 +1,45 @@
+name: "Zero-Trust Secrets Mesh CI & Security Scan"
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-matrix:
+    name: "Python ${{ matrix.python-version }} Tests & SAST"
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dev tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt flake8 bandit
+
+      - name: Run Flake8 lint
+        run: |
+          flake8 mesh tests cli.py --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Run Bandit SAST scan
+        run: |
+          bandit -r mesh -ll
+
+      - name: Execute unit tests & CLI smoke check
+        run: |
+          python -m unittest discover tests -v
+          python cli.py --json > /dev/null
