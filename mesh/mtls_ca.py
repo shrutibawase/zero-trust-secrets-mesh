@@ -77,8 +77,8 @@ class MeshCertificateAuthority:
             "serial_number": serial,
             "spiffe_id": spiffe_id,
             "trust_domain": self.trust_domain,
-            "not_before": round(issued, 3),
-            "not_after": round(not_after, 3),
+            "not_before": float(issued),
+            "not_after": float(not_after),
             "public_fingerprint": pub_fp,
         }
         sig = self._sign_cert_body(body)
