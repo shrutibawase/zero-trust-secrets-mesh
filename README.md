@@ -17,6 +17,8 @@ Static long-lived API keys and shared database passwords create unnecessary late
 2. **Dynamic JIT Secret Leasing (`mesh/dynamic_secrets.py`)**: Generates short-lived PostgreSQL & Azure STS credentials with renewable leases, hard max TTL bounds, and instant revocation/sweeping.
 3. **Envelope KMS & Key Rotation (`mesh/envelope_kms.py`)**: Separates 256-bit Data Encryption Keys (DEKs) from Master Key Encryption Keys (KEKs) with Encrypt-then-MAC integrity and zero-downtime `v1 -> v2` DEK re-wrapping.
 4. **Default-Deny Path Policy Enforcer (`mesh/policy_enforcer.py`)**: Evaluates SPIFFE ID patterns against secret-path globs with explicit `deny` overrides and MFA gates for break-glass paths.
+5. **Mutual TLS CA & OIDC Cloud Federation (`mesh/mtls_ca.py`, `mesh/oidc_federation.py`)**: Issues short-lived X.509 workload certificates with CRL revocation and exchanges JWT-SVIDs for AWS STS / Azure Managed Identity tokens.
+6. **Secret Entropy Scanner & SHA-256 Audit Ledger (`mesh/secret_scanner.py`, `mesh/audit_ledger.py`, `mesh/mesh_controller.py`)**: Detects leaked credentials via Shannon entropy + regex rules and records every access in a tamper-evident hash chain.
 
 ---
 
@@ -27,11 +29,12 @@ git clone https://github.com/shrutibawase/zero-trust-secrets-mesh.git
 cd zero-trust-secrets-mesh
 pip install -r requirements.txt
 
-# Run Zero-Trust Secrets Mesh Demo
+# Run Zero-Trust Secrets Mesh & Control-Plane Federation Demos
 python cli.py
-python cli.py --json
+python cli.py --mesh
+python cli.py --mesh --json
 
-# Execute Unit Tests (4/4 Passing)
+# Execute Unit Tests (9/9 Passing)
 python -m unittest discover tests -v
 ```
 
@@ -40,3 +43,4 @@ python -m unittest discover tests -v
 ## 📖 Architecture Documentation
 
 - [Zero-Trust SPIFFE Workload Identity, JIT Secrets & Envelope KMS Architecture](docs/spiffe-and-jit-secrets-architecture.md)
+- [Mutual TLS (mTLS) Mesh CA, OIDC Cloud Federation & Cryptographic Audit Guide](docs/mtls-federation-and-auditing.md)
