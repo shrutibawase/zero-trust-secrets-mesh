@@ -1,0 +1,41 @@
+# Default Helm values for Zero-Trust Secrets Mesh
+# Author: Shruti Bawase
+
+replicaCount: 2
+
+image:
+  repository: ghcr.io/shrutibawase/zero-trust-secrets-mesh
+  pullPolicy: IfNotPresent
+  tag: "1.0.0"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/path: "/metrics"
+  prometheus.io/port: "9110"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 9110
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
